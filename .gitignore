@@ -1,6 +1,14 @@
 # Dependencies
 node_modules/
 
+# Build outputs & Vite cache
+dist/
+.vite/
+
+# Environment files
+.env
+.env.*
+
 # OS files
 .DS_Store
 Thumbs.db
@@ -15,10 +23,12 @@ npm-debug.log*
 *.swp
 *.swo
 
-# Test videos
+# Test videos & media
 *.mkv
 *.mp4
 *.avi
 *.mov
 *.webm
-
+*.ts
+*.m2ts
+*.sup

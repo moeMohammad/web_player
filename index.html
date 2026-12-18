@@ -2,38 +2,171 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Media Player">
     <title>Local Media Player</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div id="app">
-        <div id="drop-zone" class="drop-zone">
-            <div class="drop-zone-content">
-                <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-                <p class="drop-text">Drop video file here</p>
-                <p class="drop-subtext">or</p>
-                <button id="file-select-btn" class="file-select-btn">Choose File</button>
-                <input type="file" id="file-input" accept=".mp4,.mkv,.webm,video/*" hidden>
-                <p class="supported-formats">Supports MP4, MKV, WebM</p>
+        <input
+            type="file"
+            id="file-input"
+            accept=".mp4,.mkv,.webm,.m4v,.mov,.ts,.m2ts,.avi,.flv,.ogv,.srt,.vtt,.ass,.ssa,.sup,video/*"
+            multiple
+            hidden
+        >
+        <input
+            type="file"
+            id="folder-input"
+            webkitdirectory
+            directory
+            multiple
+            hidden
+        >
+        <input
+            type="file"
+            id="subtitle-file-input"
+            accept=".srt,.vtt,.ass,.ssa,.sup"
+            multiple
+            hidden
+        >
+
+        <div id="drop-zone" class="drop-zone" role="region" aria-label="Open media files or folders">
+            <div class="landing-shell">
+                <div class="drop-zone-content">
+                    <div class="brand-emblem" aria-hidden="true">
+                        <img class="drop-icon" src="/logo.svg" alt="" width="68" height="68" decoding="async">
+                    </div>
+                    <h1 class="drop-text">Local Media Player</h1>
+                    <p class="drop-subtext">Drop videos, folders, or subtitle files anywhere to start playing</p>
+
+                    <div class="landing-actions">
+                        <button id="file-select-btn" class="file-select-btn" type="button" aria-label="Open video or subtitle files">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <polygon points="10 12 15 15 10 18 10 12" fill="currentColor" stroke="none"/>
+                            </svg>
+                            <span>Open Files</span>
+                        </button>
+
+                        <button id="folder-select-btn" class="file-select-btn btn-secondary" type="button" aria-label="Open media folder as playlist">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                            </svg>
+                            <span>Open Folder</span>
+                        </button>
+
+                        <button id="pwa-install-btn" class="file-select-btn btn-install hidden" type="button" aria-label="Install Local Media Player app">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            <span>Install App</span>
+                        </button>
+                    </div>
+
+                    <p class="supported-formats">MP4 • MKV • WebM • MOV • TS • AVI • HDR Tone-Mapping • WebGPU/WebCodecs • ASS &amp; PGS • 10-Band EQ</p>
+                </div>
+
+                <section id="recent-section" class="recent-section hidden" aria-label="Continue watching">
+                    <div class="recent-header">
+                        <h2 class="recent-title">Continue Watching</h2>
+                        <button id="recent-clear-btn" class="recent-clear-btn" type="button">Clear History</button>
+                    </div>
+                    <div id="recent-list" class="recent-list" role="list"></div>
+                </section>
             </div>
         </div>
 
-        <div id="player-container" class="player-container hidden">
+        <div id="player-container" class="player-container hidden" role="region" aria-label="Video player" tabindex="-1">
             <div class="video-wrapper">
-                <video id="video-player" crossorigin="anonymous"></video>
-                <canvas id="pgs-canvas" class="pgs-canvas"></canvas>
-                <div id="subtitle-overlay" class="subtitle-overlay"></div>
+                <video id="video-player" playsinline webkit-playsinline preload="auto"></video>
+                <canvas id="gpu-canvas" class="gpu-canvas hidden" aria-hidden="true"></canvas>
+                <canvas id="pgs-canvas" class="pgs-canvas hidden" aria-hidden="true"></canvas>
+                <canvas id="ass-canvas" class="ass-canvas hidden" aria-hidden="true"></canvas>
+                <div id="subtitle-overlay" class="subtitle-overlay" aria-live="polite" aria-atomic="true"></div>
             </div>
 
-            <div id="loading-overlay" class="loading-overlay hidden">
-                <div class="spinner"></div>
-                <p id="loading-text">Processing video...</p>
+            <div id="center-osd" class="center-osd hidden" aria-hidden="true">
+                <span id="center-osd-icon" class="center-osd-icon"></span>
+                <span id="center-osd-label" class="center-osd-label"></span>
+            </div>
+
+            <div id="buffering-indicator" class="buffering-indicator hidden" role="status" aria-live="polite">
+                <span class="buffering-spinner" aria-hidden="true"></span>
+                <span id="buffering-text" class="buffering-text">Buffering…</span>
+            </div>
+
+            <div id="osd-toast" class="osd-toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+            <aside id="stats-overlay" class="stats-overlay hidden" role="region" aria-label="Playback statistics">
+                <div class="stats-header">
+                    <span class="stats-title">Playback Telemetry</span>
+                    <button id="stats-close-btn" class="stats-close-btn" type="button" aria-label="Close statistics" title="Close">×</button>
+                </div>
+                <div id="stats-body" class="stats-body">
+                    <dl class="stats-grid">
+                        <dt>Engine</dt><dd id="stats-tier">—</dd>
+                        <dt>GPU</dt><dd id="stats-gpu">Native MPO</dd>
+                        <dt>Codecs</dt><dd id="stats-codec">—</dd>
+                        <dt>Decoder</dt><dd id="stats-decode">—</dd>
+                        <dt>Video</dt><dd id="stats-resolution">—</dd>
+                        <dt>Dropped</dt><dd id="stats-dropped">0</dd>
+                        <dt>Buffer</dt><dd id="stats-buffer">—</dd>
+                        <dt>Audio</dt><dd id="stats-audio">—</dd>
+                        <dt>A/V Sync</dt><dd id="stats-sync">0.0 ms</dd>
+                        <dt>Subtitles</dt><dd id="stats-subtitle">Off</dd>
+                    </dl>
+                </div>
+            </aside>
+
+            <div id="resume-prompt" class="resume-prompt hidden" role="dialog" aria-label="Resume playback">
+                <span id="resume-prompt-text" class="resume-prompt-text">Resume playback?</span>
+                <div class="resume-prompt-actions">
+                    <button id="resume-accept-btn" class="resume-btn resume-btn-primary" type="button">Resume</button>
+                    <button id="resume-restart-btn" class="resume-btn" type="button">Start Over</button>
+                    <button id="resume-dismiss-btn" class="resume-close-btn" type="button" aria-label="Dismiss resume prompt" title="Dismiss">×</button>
+                </div>
+            </div>
+
+            <div id="up-next-card" class="up-next-card hidden" role="dialog" aria-label="Up next episode">
+                <div class="up-next-meta">
+                    <span id="up-next-label" class="up-next-label">Up Next</span>
+                    <strong id="up-next-title" class="up-next-title"></strong>
+                </div>
+                <div class="up-next-progress-track" aria-hidden="true">
+                    <div id="up-next-progress-fill" class="up-next-progress-fill"></div>
+                </div>
+                <div class="up-next-actions">
+                    <button id="up-next-play-btn" class="up-next-btn up-next-btn-primary" type="button">Play Now</button>
+                    <button id="up-next-cancel-btn" class="up-next-btn" type="button">Cancel</button>
+                </div>
+            </div>
+
+            <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+                <div class="drop-overlay-card">
+                    <svg class="drop-overlay-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <p id="drop-overlay-text" class="drop-overlay-text">Drop videos, folder, or subtitles to load</p>
+                </div>
+            </div>
+
+            <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">
+                <div class="spinner" aria-hidden="true"></div>
+                <p id="loading-text">Processing video…</p>
+                <p id="loading-progress" class="loading-progress"></p>
             </div>
 
             <div id="status-panel" class="status-panel hidden" role="status" aria-live="polite">
@@ -41,130 +174,622 @@
                     <strong id="status-title"></strong>
                     <p id="status-message"></p>
                 </div>
-                <button id="status-close-btn" class="status-close-btn" title="Dismiss">×</button>
-            </div>
-
-            <div id="controls" class="controls">
-                <div class="progress-container">
-                    <input type="range" id="progress-bar" class="progress-bar" value="0" min="0" max="100" step="0.1">
-                    <div id="progress-fill" class="progress-fill"></div>
-                    <div id="buffer-bar" class="buffer-bar"></div>
-                </div>
-
-                <div class="controls-row">
-                    <div class="controls-left">
-                        <button id="play-pause-btn" class="control-btn" title="Play/Pause (Space)">
-                            <svg id="play-icon" class="icon" viewBox="0 0 24 24" fill="currentColor">
-                                <polygon points="5 3 19 12 5 21 5 3"/>
-                            </svg>
-                            <svg id="pause-icon" class="icon hidden" viewBox="0 0 24 24" fill="currentColor">
-                                <rect x="6" y="4" width="4" height="16"/>
-                                <rect x="14" y="4" width="4" height="16"/>
-                            </svg>
-                        </button>
-
-                        <div class="volume-control">
-                            <button id="mute-btn" class="control-btn" title="Mute (M)">
-                                <svg id="volume-icon" class="icon" viewBox="0 0 24 24" fill="currentColor">
-                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="currentColor" stroke-width="2" fill="none"/>
-                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="currentColor" stroke-width="2" fill="none"/>
-                                </svg>
-                                <svg id="muted-icon" class="icon hidden" viewBox="0 0 24 24" fill="currentColor">
-                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                                    <line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2"/>
-                                    <line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2"/>
-                                </svg>
-                            </button>
-                            <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="1">
-                        </div>
-
-                        <div class="time-display">
-                            <span id="current-time">0:00</span>
-                            <span class="time-separator">/</span>
-                            <span id="duration">0:00</span>
-                        </div>
-                    </div>
-
-                    <div class="controls-right">
-                        <div class="track-selector" id="subtitle-selector-container">
-                            <label for="subtitle-select">CC</label>
-                            <select id="subtitle-select" class="track-select" title="Subtitles (C)">
-                                <option value="-1">Off</option>
-                            </select>
-                            
-                            <button id="subtitle-settings-btn" class="control-btn control-btn-sm" title="Subtitle Settings">
-                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="3"/>
-                                    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
-                                </svg>
-                            </button>
-                            
-                            <div id="subtitle-settings-popup" class="subtitle-settings-popup hidden">
-                                <div class="subtitle-setting">
-                                    <label>Size</label>
-                                    <div class="setting-control">
-                                        <button class="setting-btn" id="sub-size-down">−</button>
-                                        <span id="sub-size-value">100%</span>
-                                        <button class="setting-btn" id="sub-size-up">+</button>
-                                    </div>
-                                </div>
-                                <div class="subtitle-setting">
-                                    <label>Position</label>
-                                    <div class="setting-control">
-                                        <button class="setting-btn" id="sub-pos-down">↓</button>
-                                        <span id="sub-pos-value">12%</span>
-                                        <button class="setting-btn" id="sub-pos-up">↑</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="track-selector" id="audio-selector-container">
-                            <label for="audio-select">Audio</label>
-                            <select id="audio-select" class="track-select">
-                                <option value="0">Default</option>
-                            </select>
-                        </div>
-
-                        <button id="fullscreen-btn" class="control-btn" title="Fullscreen (F)">
-                            <svg id="fullscreen-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="15 3 21 3 21 9"/>
-                                <polyline points="9 21 3 21 3 15"/>
-                                <polyline points="21 15 21 21 15 21"/>
-                                <polyline points="3 9 3 3 9 3"/>
-                            </svg>
-                            <svg id="exit-fullscreen-icon" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="4 14 10 14 10 20"/>
-                                <polyline points="20 10 14 10 14 4"/>
-                                <polyline points="14 20 14 14 20 14"/>
-                                <polyline points="10 4 10 10 4 10"/>
-                            </svg>
-                        </button>
-
-                        <button id="new-file-btn" class="control-btn" title="Open new file">
-                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                <polyline points="14 2 14 8 20 8"/>
-                                <line x1="12" y1="18" x2="12" y2="12"/>
-                                <line x1="9" y1="15" x2="15" y2="15"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
+                <button id="status-close-btn" class="status-close-btn" type="button" aria-label="Dismiss notification" title="Dismiss">×</button>
             </div>
 
             <div id="file-info" class="file-info">
-                <span id="file-name"></span>
+                <div class="file-info-bar">
+                    <button id="back-btn" class="file-info-btn" type="button" title="Back to library" aria-label="Back to file picker">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <line x1="19" y1="12" x2="5" y2="12"/>
+                            <polyline points="12 19 5 12 12 5"/>
+                        </svg>
+                    </button>
+                    <span id="file-name"></span>
+                    <span id="file-meta-badge" class="file-meta-badge hidden"></span>
+                </div>
+            </div>
+
+            <!-- Unified Slide-Over Inspector Drawer (Right Panel on Desktop / Bottom Sheet on Mobile) -->
+            <aside id="inspector-drawer" class="inspector-drawer hidden" role="dialog" aria-label="Media Inspector" aria-hidden="true">
+                <div class="inspector-sheet-handle" aria-hidden="true"></div>
+                <div class="inspector-header">
+                    <span class="inspector-title">Inspector</span>
+                    <button id="inspector-close-btn" class="inspector-close-btn" type="button" aria-label="Close inspector" title="Close (Esc)">×</button>
+                </div>
+
+                <div class="inspector-tabs" role="tablist" aria-label="Inspector sections">
+                    <button id="inspector-tab-btn-video" class="inspector-tab-btn active" type="button" role="tab" data-tab="video" aria-selected="true" aria-controls="inspector-panel-video">Video</button>
+                    <button id="inspector-tab-btn-audio" class="inspector-tab-btn" type="button" role="tab" data-tab="audio" aria-selected="false" aria-controls="inspector-panel-audio">Audio</button>
+                    <button id="inspector-tab-btn-subtitles" class="inspector-tab-btn" type="button" role="tab" data-tab="subtitles" aria-selected="false" aria-controls="inspector-panel-subtitles">Subtitles</button>
+                    <button id="inspector-tab-btn-queue" class="inspector-tab-btn" type="button" role="tab" data-tab="queue" aria-selected="false" aria-controls="inspector-panel-queue">Queue</button>
+                </div>
+
+                <div class="inspector-body">
+                    <!-- VIDEO TAB -->
+                    <section id="inspector-panel-video" class="inspector-panel active" role="tabpanel" aria-labelledby="inspector-tab-btn-video">
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">Engine &amp; GPU</span>
+                                <span id="gpu-backend-badge" class="inspector-badge">Native MPO</span>
+                            </div>
+                            <div class="inspector-field">
+                                <label for="engine-mode-select">Playback Tier</label>
+                                <select id="engine-mode-select" class="inspector-select" aria-label="Playback engine tier">
+                                    <option value="auto" selected>Auto (Best)</option>
+                                    <option value="native">Native / MSE</option>
+                                    <option value="webcodecs">WebCodecs GPU</option>
+                                    <option value="wasm">WASM Software</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">Geometry</span>
+                            </div>
+                            <div class="inspector-field">
+                                <label for="aspect-select">Aspect Ratio</label>
+                                <select id="aspect-select" class="inspector-select" aria-label="Aspect ratio">
+                                    <option value="auto" selected>Auto</option>
+                                    <option value="16:9">16:9</option>
+                                    <option value="21:9">21:9 Cinema</option>
+                                    <option value="4:3">4:3</option>
+                                    <option value="cover">Fill (Crop)</option>
+                                    <option value="fill">Stretch</option>
+                                </select>
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row">
+                                    <label for="zoom-slider">Zoom</label>
+                                    <span id="zoom-value" class="setting-value">100%</span>
+                                </div>
+                                <input type="range" id="zoom-slider" class="setting-slider" min="0.5" max="3" step="0.05" value="1" aria-label="Viewport zoom">
+                            </div>
+                            <div class="inspector-btn-group">
+                                <button id="rotate-btn" class="inspector-pill-btn" type="button" title="Rotate 90° clockwise">Rotate 90°</button>
+                                <button id="flip-h-btn" class="inspector-pill-btn" type="button" aria-pressed="false" title="Mirror horizontally">Flip H</button>
+                                <button id="flip-v-btn" class="inspector-pill-btn" type="button" aria-pressed="false" title="Mirror vertically">Flip V</button>
+                            </div>
+                        </div>
+
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">HDR Tone-Mapping</span>
+                            </div>
+                            <div class="inspector-field">
+                                <label for="tonemap-select">Operator</label>
+                                <select id="tonemap-select" class="inspector-select" aria-label="HDR tone-mapping operator">
+                                    <option value="auto" selected>Auto</option>
+                                    <option value="off">Off (Passthrough)</option>
+                                    <option value="bt2390">BT.2390 (mpv)</option>
+                                    <option value="aces">ACES Filmic</option>
+                                    <option value="reinhard">Reinhard</option>
+                                    <option value="mobius">Mobius</option>
+                                    <option value="dv-profile5">Dolby Vision P5</option>
+                                </select>
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row">
+                                    <label for="hdr-peak-slider">Peak Luminance</label>
+                                    <span id="hdr-peak-value" class="setting-value">1000 nits</span>
+                                </div>
+                                <input type="range" id="hdr-peak-slider" class="setting-slider" min="100" max="4000" step="50" value="1000" aria-label="HDR peak luminance in nits">
+                            </div>
+                        </div>
+
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">Picture &amp; Shaders</span>
+                                <button id="video-filters-reset" class="popup-reset-btn" type="button">Reset</button>
+                            </div>
+
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row"><label for="brightness-slider">Brightness</label><span id="brightness-value" class="setting-value">0%</span></div>
+                                <input type="range" id="brightness-slider" class="setting-slider" min="-0.5" max="0.5" step="0.02" value="0" aria-label="Brightness">
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row"><label for="contrast-slider">Contrast</label><span id="contrast-value" class="setting-value">100%</span></div>
+                                <input type="range" id="contrast-slider" class="setting-slider" min="0.5" max="2" step="0.02" value="1" aria-label="Contrast">
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row"><label for="saturation-slider">Saturation</label><span id="saturation-value" class="setting-value">100%</span></div>
+                                <input type="range" id="saturation-slider" class="setting-slider" min="0" max="2" step="0.02" value="1" aria-label="Saturation">
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row"><label for="gamma-slider">Gamma</label><span id="gamma-value" class="setting-value">1.00</span></div>
+                                <input type="range" id="gamma-slider" class="setting-slider" min="0.5" max="2" step="0.02" value="1" aria-label="Gamma">
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row"><label for="hue-slider">Hue</label><span id="hue-value" class="setting-value">0°</span></div>
+                                <input type="range" id="hue-slider" class="setting-slider" min="-180" max="180" step="1" value="0" aria-label="Hue rotation">
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row"><label for="temperature-slider">Temperature</label><span id="temperature-value" class="setting-value">0</span></div>
+                                <input type="range" id="temperature-slider" class="setting-slider" min="-1" max="1" step="0.05" value="0" aria-label="Color temperature">
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row"><label for="sharpen-slider">CAS Sharpen</label><span id="sharpen-value" class="setting-value">0%</span></div>
+                                <input type="range" id="sharpen-slider" class="setting-slider" min="0" max="1" step="0.05" value="0" aria-label="Adaptive sharpening">
+                            </div>
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row"><label for="deband-slider">Deband</label><span id="deband-value" class="setting-value">Off</span></div>
+                                <input type="range" id="deband-slider" class="setting-slider" min="0" max="1" step="0.05" value="0" aria-label="Gradient debanding">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- AUDIO TAB -->
+                    <section id="inspector-panel-audio" class="inspector-panel hidden" role="tabpanel" aria-labelledby="inspector-tab-btn-audio">
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">Output &amp; Track</span>
+                                <span id="audio-pipeline-badge" class="inspector-badge">Native</span>
+                            </div>
+                            <div class="inspector-field">
+                                <label for="inspector-audio-select">Audio Track</label>
+                                <select id="inspector-audio-select" class="inspector-select" aria-label="Audio track selection">
+                                    <option value="0">Default</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">Gain &amp; Sync</span>
+                                <button id="audio-dsp-reset" class="popup-reset-btn" type="button">Reset</button>
+                            </div>
+
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row">
+                                    <label for="audio-boost-slider">Gain Boost</label>
+                                    <span id="audio-boost-value" class="setting-value">100%</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    id="audio-boost-slider"
+                                    class="setting-slider"
+                                    min="100"
+                                    max="300"
+                                    step="10"
+                                    value="100"
+                                    aria-label="Audio volume boost"
+                                >
+                            </div>
+
+                            <div class="inspector-slider-row">
+                                <div class="setting-label-row">
+                                    <label for="av-sync-slider">A/V Sync Offset</label>
+                                    <span id="av-sync-value" class="setting-value">0 ms</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    id="av-sync-slider"
+                                    class="setting-slider"
+                                    min="-500"
+                                    max="500"
+                                    step="10"
+                                    value="0"
+                                    aria-label="Audio video sync offset in milliseconds"
+                                >
+                            </div>
+
+                            <div class="inspector-toggles">
+                                <label class="switch-row" for="night-mode-toggle">
+                                    <span class="switch-meta">
+                                        <span class="switch-title">Night Mode DRC</span>
+                                        <span class="switch-desc">Compress loud peaks, lift whispers</span>
+                                    </span>
+                                    <input type="checkbox" id="night-mode-toggle" class="switch-input">
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                </label>
+
+                                <label class="switch-row" for="dialogue-boost-toggle">
+                                    <span class="switch-meta">
+                                        <span class="switch-title">Dialogue Clarity</span>
+                                        <span class="switch-desc">Vocal presence boost &amp; rumble cut</span>
+                                    </span>
+                                    <input type="checkbox" id="dialogue-boost-toggle" class="switch-input">
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                </label>
+
+                                <label class="switch-row" for="mono-downmix-toggle">
+                                    <span class="switch-meta">
+                                        <span class="switch-title">Mono Downmix</span>
+                                        <span class="switch-desc">Sum channels cleanly to mono</span>
+                                    </span>
+                                    <input type="checkbox" id="mono-downmix-toggle" class="switch-input">
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">10-Band Equalizer</span>
+                                <select id="eq-preset-select" class="inspector-select inspector-select-compact" aria-label="Equalizer preset">
+                                    <option value="flat" selected>Flat</option>
+                                    <option value="cinema">Cinema</option>
+                                    <option value="dialogue">Dialogue</option>
+                                    <option value="bass">Bass Boost</option>
+                                    <option value="treble">Treble</option>
+                                    <option value="night">Late Night</option>
+                                    <option value="custom">Custom</option>
+                                </select>
+                            </div>
+                            <div id="eq-bands-container" class="eq-bands-container" role="group" aria-label="10-band equalizer sliders"></div>
+                        </div>
+                    </section>
+
+                    <!-- SUBTITLES TAB -->
+                    <section id="inspector-panel-subtitles" class="inspector-panel hidden" role="tabpanel" aria-labelledby="inspector-tab-btn-subtitles">
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">Tracks</span>
+                                <button id="inspector-load-subtitle-btn" class="popup-reset-btn" type="button">+ Load File</button>
+                            </div>
+                            <div id="inspector-subtitle-list" class="inspector-track-list" role="listbox" aria-label="Subtitle tracks"></div>
+                        </div>
+
+                        <div id="subtitle-settings-popup" class="subtitle-settings-popup inspector-section" role="region" aria-label="Subtitle appearance and timing">
+                            <div class="popup-header">
+                                <span class="popup-title">Appearance &amp; Timing</span>
+                                <div class="popup-header-actions">
+                                    <button id="subtitle-settings-reset" class="popup-reset-btn" type="button" title="Reset subtitle settings">Reset</button>
+                                    <button id="subtitle-settings-close" class="popup-close-btn" type="button" aria-label="Close subtitle settings" title="Close">×</button>
+                                </div>
+                            </div>
+
+                            <div class="subtitle-setting">
+                                <div class="setting-label-row">
+                                    <label for="subtitle-size-slider">Size</label>
+                                    <span id="subtitle-size-value" class="setting-value">100%</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    id="subtitle-size-slider"
+                                    class="setting-slider"
+                                    min="0.5"
+                                    max="2.5"
+                                    step="0.1"
+                                    value="1"
+                                    aria-label="Subtitle size"
+                                >
+                            </div>
+
+                            <div class="subtitle-setting">
+                                <div class="setting-label-row">
+                                    <label for="subtitle-pos-slider">Position</label>
+                                    <span id="subtitle-pos-value" class="setting-value">12%</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    id="subtitle-pos-slider"
+                                    class="setting-slider"
+                                    min="4"
+                                    max="40"
+                                    step="1"
+                                    value="12"
+                                    aria-label="Subtitle vertical position"
+                                >
+                            </div>
+
+                            <div class="subtitle-setting">
+                                <div class="setting-label-row">
+                                    <label for="subtitle-delay-slider">Delay</label>
+                                    <span id="subtitle-delay-value" class="setting-value">0 ms</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    id="subtitle-delay-slider"
+                                    class="setting-slider"
+                                    min="-5000"
+                                    max="5000"
+                                    step="50"
+                                    value="0"
+                                    aria-label="Subtitle timing delay in milliseconds"
+                                >
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- QUEUE & CHAPTERS TAB -->
+                    <section id="inspector-panel-queue" class="inspector-panel hidden" role="tabpanel" aria-labelledby="inspector-tab-btn-queue">
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">Chapters</span>
+                            </div>
+                            <div id="chapters-list" class="chapters-list" role="list">
+                                <p class="inspector-empty">No chapters in this file</p>
+                            </div>
+                        </div>
+
+                        <div class="inspector-section">
+                            <div class="inspector-section-header">
+                                <span class="inspector-section-title">Playlist Queue</span>
+                                <div class="playlist-toolbar">
+                                    <button id="playlist-add-files-btn" class="popup-reset-btn" type="button" title="Add video files to queue">+ Files</button>
+                                    <button id="playlist-add-folder-btn" class="popup-reset-btn" type="button" title="Add folder to queue">+ Folder</button>
+                                    <button id="playlist-shuffle-btn" class="inspector-icon-btn" type="button" aria-pressed="false" title="Shuffle playlist">
+                                        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                            <polyline points="16 3 21 3 21 8"/>
+                                            <line x1="4" y1="20" x2="21" y2="3"/>
+                                            <polyline points="21 16 21 21 16 21"/>
+                                            <line x1="15" y1="15" x2="21" y2="21"/>
+                                            <line x1="4" y1="4" x2="9" y2="9"/>
+                                        </svg>
+                                    </button>
+                                    <button id="playlist-repeat-btn" class="inspector-icon-btn" type="button" aria-pressed="false" title="Repeat: Off">
+                                        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                            <polyline points="17 1 21 5 17 9"/>
+                                            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                                            <polyline points="7 23 3 19 7 15"/>
+                                            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="playlist-list" class="playlist-list" role="list">
+                                <p class="inspector-empty">Queue is empty</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </aside>
+
+            <div id="controls" class="controls" role="group" aria-label="Playback controls">
+                <div class="controls-dock">
+                    <div id="progress-container" class="progress-container">
+                        <div id="scrub-preview" class="scrub-preview hidden" aria-hidden="true">
+                            <canvas id="scrub-thumbnail" class="scrub-thumbnail hidden" width="160" height="90"></canvas>
+                            <span id="scrub-time" class="scrub-time">0:00</span>
+                            <span id="scrub-chapter" class="scrub-chapter"></span>
+                        </div>
+                        <div class="progress-track" aria-hidden="true">
+                            <div id="buffer-bar" class="buffer-bar"></div>
+                            <div id="ab-loop-range" class="ab-loop-range hidden"></div>
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <div id="chapter-markers" class="chapter-markers" aria-hidden="true"></div>
+                        <input
+                            type="range"
+                            id="progress-bar"
+                            class="progress-bar"
+                            value="0"
+                            min="0"
+                            max="100"
+                            step="0.1"
+                            aria-label="Seek timeline"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0"
+                        >
+                    </div>
+
+                    <div class="controls-row">
+                        <div class="controls-left">
+                            <button id="prev-track-btn" class="control-btn control-btn-sm" type="button" title="Previous episode (Shift+P)" aria-label="Previous track" disabled>
+                                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                                    <rect x="4" y="5" width="2.5" height="14" rx="1"/>
+                                    <polygon points="19 5 9 12 19 19 19 5"/>
+                                </svg>
+                            </button>
+
+                            <button id="play-pause-btn" class="control-btn control-btn-primary" type="button" title="Play/Pause (Space / K)" aria-label="Play" aria-pressed="false">
+                                <svg id="play-icon" class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                                    <polygon points="6 3 20 12 6 21 6 3"/>
+                                </svg>
+                                <svg id="pause-icon" class="icon hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                                </svg>
+                            </button>
+
+                            <button id="next-track-btn" class="control-btn control-btn-sm" type="button" title="Next episode (Shift+N)" aria-label="Next track" disabled>
+                                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                                    <polygon points="5 5 15 12 5 19 5 5"/>
+                                    <rect x="17.5" y="5" width="2.5" height="14" rx="1"/>
+                                </svg>
+                            </button>
+
+                            <button id="skip-back-btn" class="control-btn" type="button" title="Skip back 10s (J / ←)" aria-label="Skip back 10 seconds">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                    <path d="M3 3v5h5"/>
+                                    <text x="12" y="15.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">10</text>
+                                </svg>
+                            </button>
+
+                            <button id="skip-forward-btn" class="control-btn" type="button" title="Skip forward 10s (L / →)" aria-label="Skip forward 10 seconds">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+                                    <path d="M21 3v5h-5"/>
+                                    <text x="12" y="15.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">10</text>
+                                </svg>
+                            </button>
+
+                            <button id="step-back-btn" class="control-btn control-btn-sm control-desktop-only" type="button" title="Previous frame (,)" aria-label="Step back one frame">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <line x1="6" y1="6" x2="6" y2="18"/>
+                                    <polygon points="18 6 10 12 18 18 18 6" fill="currentColor" stroke="none"/>
+                                </svg>
+                            </button>
+
+                            <button id="step-forward-btn" class="control-btn control-btn-sm control-desktop-only" type="button" title="Next frame (.)" aria-label="Step forward one frame">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <polygon points="6 6 14 12 6 18 6 6" fill="currentColor" stroke="none"/>
+                                    <line x1="18" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+
+                            <div class="volume-control">
+                                <button id="mute-btn" class="control-btn" type="button" title="Mute (M)" aria-label="Mute" aria-pressed="false">
+                                    <svg id="volume-icon" class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+                                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+                                    </svg>
+                                    <svg id="muted-icon" class="icon hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                        <line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                        <line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    </svg>
+                                </button>
+                                <input
+                                    type="range"
+                                    id="volume-slider"
+                                    class="volume-slider"
+                                    min="0"
+                                    max="1"
+                                    step="0.05"
+                                    value="1"
+                                    aria-label="Volume"
+                                >
+                            </div>
+
+                            <div class="time-display" aria-label="Playback time">
+                                <span id="current-time">0:00</span>
+                                <span class="time-separator" aria-hidden="true">/</span>
+                                <span id="duration">0:00</span>
+                            </div>
+                        </div>
+
+                        <div class="controls-right">
+                            <div class="track-selector speed-selector" id="speed-selector-container">
+                                <select id="speed-select" class="track-select speed-select" title="Playback Speed (< / >)" aria-label="Playback speed">
+                                    <option value="0.25">0.25×</option>
+                                    <option value="0.5">0.5×</option>
+                                    <option value="0.75">0.75×</option>
+                                    <option value="1" selected>1×</option>
+                                    <option value="1.25">1.25×</option>
+                                    <option value="1.5">1.5×</option>
+                                    <option value="1.75">1.75×</option>
+                                    <option value="2">2×</option>
+                                    <option value="3">3×</option>
+                                    <option value="4">4×</option>
+                                </select>
+                            </div>
+
+                            <div class="track-selector" id="subtitle-selector-container">
+                                <label for="subtitle-select">CC</label>
+                                <select id="subtitle-select" class="track-select" title="Subtitles (C)" aria-label="Subtitle track">
+                                    <option value="-1">Off</option>
+                                </select>
+
+                                <button id="load-subtitle-btn" class="control-btn control-btn-sm" type="button" title="Load external subtitle (.srt, .vtt, .ass, .sup)" aria-label="Load external subtitle">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                        <line x1="6" y1="12" x2="10" y2="12"/>
+                                        <line x1="6" y1="16" x2="12" y2="16"/>
+                                        <line x1="16" y1="11" x2="16" y2="17"/>
+                                        <line x1="13" y1="14" x2="19" y2="14"/>
+                                    </svg>
+                                </button>
+
+                                <button id="subtitle-settings-btn" class="control-btn control-btn-sm" type="button" title="Subtitle Settings" aria-label="Subtitle settings" aria-expanded="false" aria-controls="inspector-drawer">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <circle cx="12" cy="12" r="3"/>
+                                        <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="track-selector" id="audio-selector-container">
+                                <label for="audio-select">Audio</label>
+                                <select id="audio-select" class="track-select" title="Audio Track (A)" aria-label="Audio track">
+                                    <option value="0">Default</option>
+                                </select>
+                            </div>
+
+                            <div class="controls-utility">
+                                <button id="ab-loop-btn" class="control-btn control-btn-sm control-btn-text" type="button" title="A-B Loop (Shift+L)" aria-label="Set A-B loop" aria-pressed="false">
+                                    <span class="ab-loop-label">A-B</span>
+                                </button>
+
+                                <button id="screenshot-btn" class="control-btn control-btn-sm" type="button" title="Capture Screenshot (S)" aria-label="Capture screenshot">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                        <circle cx="12" cy="13" r="4"/>
+                                    </svg>
+                                </button>
+
+                                <button id="playlist-btn" class="control-btn control-btn-sm" type="button" title="Queue &amp; Chapters" aria-label="Open queue and chapters" aria-expanded="false" aria-controls="inspector-drawer">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <line x1="8" y1="6" x2="21" y2="6"/>
+                                        <line x1="8" y1="12" x2="21" y2="12"/>
+                                        <line x1="8" y1="18" x2="21" y2="18"/>
+                                        <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/>
+                                        <circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/>
+                                        <circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                </button>
+
+                                <button id="inspector-btn" class="control-btn control-btn-sm" type="button" title="Video, Audio &amp; Shader Inspector" aria-label="Toggle media inspector" aria-expanded="false" aria-controls="inspector-drawer">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <line x1="4" y1="21" x2="4" y2="14"/>
+                                        <line x1="4" y1="10" x2="4" y2="3"/>
+                                        <line x1="12" y1="21" x2="12" y2="12"/>
+                                        <line x1="12" y1="8" x2="12" y2="3"/>
+                                        <line x1="20" y1="21" x2="20" y2="16"/>
+                                        <line x1="20" y1="12" x2="20" y2="3"/>
+                                        <line x1="1" y1="14" x2="7" y2="14"/>
+                                        <line x1="9" y1="8" x2="15" y2="8"/>
+                                        <line x1="17" y1="16" x2="23" y2="16"/>
+                                    </svg>
+                                </button>
+
+                                <button id="stats-btn" class="control-btn control-btn-sm" type="button" title="Playback Telemetry (I)" aria-label="Toggle playback statistics" aria-pressed="false" aria-controls="stats-overlay">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                                    </svg>
+                                </button>
+
+                                <button id="pip-btn" class="control-btn control-btn-sm" type="button" title="Picture-in-Picture (P)" aria-label="Picture in Picture" aria-pressed="false">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <rect x="2" y="3" width="20" height="16" rx="2"/>
+                                        <rect x="11" y="10" width="9" height="6" rx="1" fill="currentColor"/>
+                                    </svg>
+                                </button>
+
+                                <button id="controls-install-btn" class="control-btn control-btn-sm hidden" type="button" title="Install App" aria-label="Install app">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="7 10 12 15 17 10"/>
+                                        <line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                </button>
+
+                                <button id="fullscreen-btn" class="control-btn control-btn-sm" type="button" title="Fullscreen (F)" aria-label="Enter fullscreen" aria-pressed="false">
+                                    <svg id="fullscreen-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <polyline points="15 3 21 3 21 9"/>
+                                        <polyline points="9 21 3 21 3 15"/>
+                                        <polyline points="21 15 21 21 15 21"/>
+                                        <polyline points="3 9 3 3 9 3"/>
+                                    </svg>
+                                    <svg id="exit-fullscreen-icon" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <polyline points="4 14 10 14 10 20"/>
+                                        <polyline points="20 10 14 10 14 4"/>
+                                        <polyline points="14 20 14 14 20 14"/>
+                                        <polyline points="10 4 10 10 4 10"/>
+                                    </svg>
+                                </button>
+
+                                <button id="open-new-btn" class="control-btn control-btn-sm" type="button" title="Open new file (O)" aria-label="Open new file">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                        <line x1="12" y1="18" x2="12" y2="12"/>
+                                        <line x1="9" y1="15" x2="15" y2="15"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="js/subtitle-renderer.js"></script>
-    <script src="js/pgs-parser.js"></script>
-    <script src="js/pgs-renderer.js"></script>
-    <script src="js/ffmpeg-handler.js"></script>
-    <script src="js/player.js"></script>
-    <script src="js/main.js"></script>
+    <script type="module" src="/src/main.js"></script>
 </body>
 </html>

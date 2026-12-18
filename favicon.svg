@@ -1,18 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4a9eff"/>
-      <stop offset="1" stop-color="#1c1c21"/>
+    <linearGradient id="bg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#16181f"/>
+      <stop offset="52%" stop-color="#101117"/>
+      <stop offset="100%" stop-color="#0c0d10"/>
     </linearGradient>
+    <radialGradient id="sheen" cx="50%" cy="0%" r="74%">
+      <stop offset="0%" stop-color="#4a9eff" stop-opacity="0.15"/>
+      <stop offset="58%" stop-color="#4a9eff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#0c0d10" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="51%" cy="50%" r="33%">
+      <stop offset="0%" stop-color="#4a9eff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#4a9eff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="14" y1="1" x2="50" y2="63" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
+      <stop offset="46%" stop-color="#4a9eff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="facet-left" x1="22" y1="16" x2="33" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e3f0ff"/>
+      <stop offset="100%" stop-color="#b4d6ff"/>
+    </linearGradient>
+    <linearGradient id="facet-top" x1="23" y1="14" x2="49" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eaf4ff"/>
+    </linearGradient>
+    <linearGradient id="facet-bottom" x1="23" y1="48" x2="50" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3788f5"/>
+      <stop offset="55%" stop-color="#4a9eff"/>
+      <stop offset="100%" stop-color="#7ec4ff"/>
+    </linearGradient>
+    <clipPath id="prism">
+      <path d="M22.5 21.43A4 4 0 0 1 28.5 17.97L46.8 28.54A4 4 0 0 1 46.8 35.46L28.5 46.03A4 4 0 0 1 22.5 42.57Z"/>
+    </clipPath>
   </defs>
-  <rect x="4" y="10" width="56" height="44" rx="6" ry="6" fill="#141417" stroke="#4a9eff" stroke-width="2"/>
-  <rect x="10" y="16" width="44" height="24" rx="3" ry="3" fill="url(#g)"/>
-  <polygon points="26,20 42,28 26,36" fill="#ffffff"/>
-  <circle cx="14" cy="46" r="2" fill="#e8e8eb"/>
-  <circle cx="22" cy="46" r="2" fill="#e8e8eb"/>
-  <circle cx="30" cy="46" r="2" fill="#e8e8eb"/>
-  <circle cx="38" cy="46" r="2" fill="#e8e8eb"/>
-  <circle cx="46" cy="46" r="2" fill="#e8e8eb"/>
+  <rect x="1" y="1" width="62" height="62" rx="14.5" fill="url(#bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="14.5" fill="url(#sheen)"/>
+  <circle cx="33" cy="32" r="21" fill="url(#glow)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" stroke="url(#rim)" stroke-width="1"/>
+  <g clip-path="url(#prism)">
+    <path d="M22.5 21.43A4 4 0 0 1 28.5 17.97L46.8 28.54A4 4 0 0 1 46.8 35.46L28.5 46.03A4 4 0 0 1 22.5 42.57Z" fill="url(#facet-left)"/>
+    <path d="M22.5 14.51L52.8 32L31.8 32Z" fill="url(#facet-top)"/>
+    <path d="M22.5 49.49L31.8 32L52.8 32L54 54L18 54Z" fill="url(#facet-bottom)"/>
+  </g>
 </svg>
-
-

@@ -1,11 +1,15 @@
 {
   "name": "local-media-player",
   "version": "1.0.0",
-  "description": "A browser-based video player that plays MKV and MP4 files locally",
+  "private": true,
+  "type": "module",
+  "description": "A near-native browser-based local media player for MKV, MP4, and WebM video files",
   "main": "server.js",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "start": "node server.js",
-    "dev": "node server.js",
     "test": "node --test"
   },
   "keywords": [
@@ -13,8 +17,26 @@
     "player",
     "mkv",
     "mp4",
-    "ffmpeg",
-    "wasm"
+    "webm",
+    "mediabunny",
+    "jassub",
+    "mse",
+    "webcodecs"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@cbingb666/libmedia": "^1.3.4",
+    "@libmedia/avcodec": "^1.4.0",
+    "@libmedia/avutil": "^1.4.0",
+    "@libmedia/cheap": "^1.4.0",
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "@mediabunny/ac3": "^1.66.8",
+    "@mediabunny/dts": "^1.66.8",
+    "@mediabunny/truehd": "^1.66.8",
+    "jassub": "^2.5.38",
+    "mediabunny": "^1.66.8"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
 }

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="64" y1="16" x2="448" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#16181f"/>
+      <stop offset="52%" stop-color="#101117"/>
+      <stop offset="100%" stop-color="#0c0d10"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="50%" cy="0%" r="74%">
+      <stop offset="0%" stop-color="#4a9eff" stop-opacity="0.15"/>
+      <stop offset="58%" stop-color="#4a9eff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#0c0d10" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="51%" cy="50%" r="33%">
+      <stop offset="0%" stop-color="#4a9eff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#4a9eff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="112" y1="6" x2="400" y2="506" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
+      <stop offset="46%" stop-color="#4a9eff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="facet-left" x1="176" y1="128" x2="264" y2="376" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e3f0ff"/>
+      <stop offset="100%" stop-color="#b4d6ff"/>
+    </linearGradient>
+    <linearGradient id="facet-top" x1="184" y1="112" x2="392" y2="264" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eaf4ff"/>
+    </linearGradient>
+    <linearGradient id="facet-bottom" x1="184" y1="384" x2="400" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3788f5"/>
+      <stop offset="55%" stop-color="#4a9eff"/>
+      <stop offset="100%" stop-color="#7ec4ff"/>
+    </linearGradient>
+    <clipPath id="prism">
+      <path d="M180 171.5A32 32 0 0 1 228 143.8L374.4 228.3A32 32 0 0 1 374.4 283.7L228 368.2A32 32 0 0 1 180 340.5Z"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#sheen)"/>
+  <circle cx="264" cy="256" r="168" fill="url(#glow)"/>
+  <rect x="2" y="2" width="508" height="508" rx="114" stroke="url(#rim)" stroke-width="4"/>
+  <g clip-path="url(#prism)">
+    <path d="M180 171.5A32 32 0 0 1 228 143.8L374.4 228.3A32 32 0 0 1 374.4 283.7L228 368.2A32 32 0 0 1 180 340.5Z" fill="url(#facet-left)"/>
+    <path d="M180 116.05L422.4 256L254.4 256Z" fill="url(#facet-top)"/>
+    <path d="M180 395.95L254.4 256L422.4 256L432 432L144 432Z" fill="url(#facet-bottom)"/>
+  </g>
+</svg>

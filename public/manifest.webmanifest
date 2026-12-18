@@ -1,0 +1,79 @@
+{
+  "id": "/",
+  "name": "Local Media Player",
+  "short_name": "Media Player",
+  "description": "Near-native cinema-grade local media player with WebCodecs, WebGPU HDR tone mapping, SIMD WASM video decode, ASS/PGS subtitles, and offline PWA support.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": [
+    "entertainment",
+    "multimedia",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "video/x-matroska": [".mkv"],
+        "video/mp4": [".mp4", ".m4v"],
+        "video/webm": [".webm"],
+        "video/quicktime": [".mov"],
+        "video/mp2t": [".ts", ".m2ts"],
+        "video/x-msvideo": [".avi"],
+        "video/x-flv": [".flv"],
+        "video/ogg": [".ogv"],
+        "application/x-subrip": [".srt"],
+        "text/vtt": [".vtt"],
+        "text/x-ssa": [".ass", ".ssa"],
+        "application/x-pgs": [".sup"]
+      }
+    }
+  ]
+}
